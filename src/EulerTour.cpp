@@ -8,7 +8,7 @@ EulerTour::EulerTour(const Graph& g, const DFS& d) : graph(g) {
 
   for(int i = 1; i <= n; ++i){
     tIn[i] = d.getTIn(i);
-    tOut[i] = d.getOut(i);
+    tOut[i] = d.getTOut(i);
   }
   flatTree = d.getVisitOrder();
 }
@@ -17,7 +17,7 @@ void EulerTour::build() {
   int n = flatTree.size();
   prefSum.assign(n + 1, 0);
 
-  for(size_t i = 0; i <n; ++i) {
+  for(int i = 0; i <n; ++i) {
     int x = flatTree[i];
     prefSum[i + 1] = prefSum[i] + graph.getValue(x);
   }
@@ -32,12 +32,12 @@ long long EulerTour::querySubtree(int u) const {
 long long EulerTour::querySubtreeNaive(int u) const {
   long long sum = 0;
   for(int i = tIn[u]; i <= tOut[u]; ++i) {
-    sum += graph.getValue(faltTree[i]);
+    sum += graph.getValue(flatTree[i]);
   }
   return sum;
 }
 
-void EuñerTour::printTable() const {
+void EulerTour::printTable(const DFS& d) const {
   int n = graph.size();
   std::cout << "Node | Padre | Prof | TamSub | tIn | tOut | Value\n";
   std::cout << "-------------------------------------------------\n";
