@@ -22,5 +22,17 @@ Graph buildRandomTree(int n) {
     return g;
 }
 
+Graph buildChainTree(int n) {
+    Graph g(n);
+
+    for (int i = 1; i < n; i++) 
+        g.addEdge(i, i + 1);
+
+    for (int i = 1; i <= n; i++) 
+        g.setValue(i, 1);
+
+    return g;
+}
+
 
 
