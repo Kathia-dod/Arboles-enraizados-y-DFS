@@ -1,14 +1,19 @@
 #include "EulerTour.hpp"
+#include <iostream>
 
-EulerTour::Eutler(const Graph& g, const DFS& d) 
-  : tIn(d.getTIn), tOur(d.getTOur), subtreeSize(d.getSubtreeSize) {
-    for(size_t = 1; i <= g.size(); ++i) {
-      flatTree.psu_back(i);
-    }
+EulerTour::EulerTour(const Graph& g, const DFS& d) : graph(g) {
+  int n = g.size();
+  tIn.resize(n + 1);
+  tOut.resize(n + 1);
+
+  for(int i = 1; i <= n; ++i){
+    tIn[i] = d.getTIn(i);
+    tOut[i] = d.getOut(i);
   }
+  flatTree = d.getVisitOrder();
+}
 
 void EulerTour::build() {
-  flatTree.clear();
   int n = flatTree.size();
   prefSum.assign(n + 1, 0);
 
@@ -26,7 +31,7 @@ long long EulerTour::querySubtree(int u) const {
 
 long long EulerTour::querySubtreeNaive(int u) const {
   long long sum = 0;
-  for(int i = tIn[u]; i <= tOur[u]; ++i) {
+  for(int i = tIn[u]; i <= tOut[u]; ++i) {
     sum += graph.getValue(faltTree[i]);
   }
   return sum;
@@ -34,8 +39,18 @@ long long EulerTour::querySubtreeNaive(int u) const {
 
 void EuñerTour::printTable() const {
   int n = graph.size();
+  std::cout << "Node | Padre | Prof | TamSub | tIn | tOut | Value\n";
+  std::cout << "-------------------------------------------------\n";
   for(int i = 1; i <= n; ++i){
-    std::cout << i << " " << parent[i] << " " << depth[i] << " " << subtreeSize[i]
-      << " " << tIn[i] << " " << tOut[i] << " " << graph.getValue(i) << '\n';
+    std::cout << i << " | " 
+              << d.getParent(i) << " | " 
+              << d.getDepth(i) << " | " 
+              << d.setSubtreeSize(i) << " | " 
+              << tIn[i] << " | " 
+              << tOut[i] << " | " 
+              << graph.getValue(i) << '\n';
   }
+  for (size_t i = 0; i < flatTree.size(); ++i)
+    std::cout << flatTree[i] << " ";
+  std::cout << "\n";
 }

@@ -7,6 +7,7 @@
 
 class EulerTour{
   private:
+    const Graph& graph;
     std::vector<int> flatTree;
     std::vector<long long> prefSum;
     std::vector<int> tIn;
