@@ -24,7 +24,7 @@ void DFS::dfsRecur(int u, int p, int d) {
     subtreeSize[u] += subtreeSize[v];
   }
 
-  tOur[u] = TIME - 1;
+  tOut[u] = TIME - 1;
 }
 
 void DFS::dfs() {
@@ -51,7 +51,7 @@ int DFS::getTOut(int u) const { return tOut[u]; }
 std::vector<int> DFS::getVisitOrder() const { return visitOrder; }
 
 void DFS::dfsIterativo() {
-  for(size_t i = 0; i <= graph.size(); ++i){
+  for(int i = 0; i <= graph.size(); ++i){
     parent[i] = -1;
     depth[i] = 0;
     subtreeSize[i] = 1;
