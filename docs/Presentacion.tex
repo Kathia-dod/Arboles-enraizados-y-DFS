@@ -1,0 +1,518 @@
+\documentclass[aspectratio=169, 10pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+
+\definecolor{unsaBlue}{RGB}{20, 45, 85}
+\definecolor{unsaGold}{RGB}{185, 135, 35}
+\definecolor{codeBg}{RGB}{245, 247, 250}
+\definecolor{accentGreen}{RGB}{34, 115, 75}
+\definecolor{softRed}{RGB}{180, 50, 50}
+
+\setbeamercolor{palette primary}{bg=unsaBlue, fg=white}
+\setbeamercolor{palette secondary}{bg=unsaBlue!85, fg=white}
+\setbeamercolor{palette tertiary}{bg=unsaGold, fg=white}
+\setbeamercolor{structure}{fg=unsaBlue}
+\setbeamercolor{block title}{bg=unsaBlue, fg=white}
+\setbeamercolor{block body}{bg=codeBg, fg=black}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, decorations.pathreplacing, matrix}
+
+\lstset{
+    language=C++,
+    basicstyle=\ttfamily\scriptsize,
+    keywordstyle=\color{unsaBlue}\bfseries,
+    commentstyle=\color{accentGreen}\itshape,
+    stringstyle=\color{unsaGold!90!black},
+    backgroundcolor=\color{codeBg},
+    frame=single,
+    rulecolor=\color{gray!40},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=2
+}
+
+\title[Árboles Enraizados y DFS]{Árboles Enraizados, Representaciones y Recorridos DFS}
+\subtitle{Trabajo Final — Investigación Formativa (Estructuras de Datos)}
+\author[Equipo 1]{Equipo 1 \\ \small Escuela Profesional de Ciencia de la Computación — UNSA}
+\date{Noviembre 2026}
+
+\begin{document}
+
+% ==============================================================================
+% SLIDE 1: PORTADA
+% ==============================================================================
+\begin{frame}
+    \titlepage
+    \begin{center}
+        \small \textbf{Repositorio del proyecto:} \texttt{https://github.com/Kathia-dod/Arboles-enraizados-y-DFS.git}
+    \end{center}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 2: MOTIVACION Y DEFINICION FORMAL
+% ==============================================================================
+\begin{frame}{1. Motivación: ¿Por qué especializar DFS en Árboles?}
+    \begin{columns}[T]
+        \begin{column}{0.52\textwidth}
+            \begin{block}{El problema cotidiano}
+                En un sistema de archivos, cada carpeta vive dentro de otra excepto la raíz (\texttt{/}).
+                \vspace{0.2cm}
+                
+                \textbf{Pregunta:} ¿Cuánto espacio ocupa una carpeta (sumando archivos y subcarpetas) \emph{al instante}, sin recorrer todo el disco en cada consulta?
+            \end{block}
+            \vspace{0.3cm}
+            \textbf{Propiedades clave (CLRS \S10.3, Laaksonen Cap. 11):}
+            \begin{itemize}
+                \item Un árbol es un grafo \textbf{conexo y acíclico} ($|E| = |V| - 1$).
+                \item Existe un \textbf{único camino simple} entre cualquier par de nodos.
+                \item Al fijar una \textbf{raíz} $r$, cada nodo $u \neq r$ tiene un único padre $p[u]$.
+            \end{itemize}
+        \end{column}
+        
+        \begin{column}{0.45\textwidth}
+            \begin{center}
+                \begin{tikzpicture}[
+                    level distance=1.15cm,
+                    sibling distance=1.35cm,
+                    every node/.style={circle, draw=unsaBlue, fill=unsaBlue!10, thick, minimum size=6.5mm, font=\scriptsize\bfseries},
+                    edge from parent/.style={draw=unsaBlue, thick}
+                ]
+                    \node[fill=unsaGold!35] {1}
+                        child { node[fill=accentGreen!25] {2}
+                            child { node[fill=accentGreen!25] {6} }
+                        }
+                        child { node {3} }
+                        child { node[fill=unsaBlue!25] {4}
+                            child { node[fill=unsaBlue!25] {7} }
+                            child { node[fill=unsaBlue!25] {8} }
+                            child { node[fill=unsaBlue!25] {9} }
+                        }
+                        child { node {5} };
+                \end{tikzpicture}
+                
+                \vspace{0.25cm}
+                \scriptsize \textit{Árbol de referencia (9 nodos, Laaksonen Fig. 11.15).}\\
+                Sin ciclos que vigilar, el DFS no necesita arreglo \texttt{visited[]}: basta evitar regresar al padre $p$.
+            \end{center}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 3: REPRESENTACION EN MEMORIA (DIBUJO DETALLADO DE ADJ[])
+% ==============================================================================
+\begin{frame}{2. Representación en Memoria: Listas de Adyacencia (CLRS \S20.1)}
+    \begin{columns}[T]
+        \begin{column}{0.38\textwidth}
+            \textbf{¿Por qué listas y no matriz?}
+            \begin{itemize}
+                \item Una matriz usa $O(V^2)$: para $N = 10^6$ exigiría $\approx 1\text{ TB}$ de RAM.
+                \item \texttt{std::vector<std::vector<int>> adj} usa \textbf{$O(V + E) = O(N)$}.
+            \end{itemize}
+            \vspace{0.25cm}
+            \begin{block}{Decisiones de diseño}
+                \begin{itemize}
+                    \item Indexado desde \texttt{1..n} (\texttt{adj[0]} sin uso).
+                    \item Aristas bidireccionales para permitir \textbf{re-enraizado} dinámico.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        
+        \begin{column}{0.60\textwidth}
+            \centering
+            \scriptsize \textbf{Disposición en Memoria (\texttt{Graph tree(9)}):}\\[0.15cm]
+            \begin{tikzpicture}[
+                cell/.style={rectangle, draw=unsaBlue, fill=codeBg, minimum width=1.45cm, minimum height=0.42cm, font=\ttfamily\scriptsize, anchor=west},
+                heap/.style={rectangle, draw=accentGreen, fill=accentGreen!12, minimum width=0.45cm, minimum height=0.40cm, font=\ttfamily\scriptsize, anchor=west},
+                ptr/.style={-{Stealth[length=2mm]}, thick, color=unsaGold!90!black}
+            ]
+                % Cabeceras
+                \node[font=\scriptsize\bfseries, color=unsaBlue] at (0.7, 0.45) {Vector exterior};
+                \node[font=\scriptsize\bfseries, color=accentGreen] at (4.1, 0.45) {Bloques contiguos (Heap)};
+
+                % Filas adj[0..9]
+                \node[cell, fill=gray!15] (a0) at (0, 0) {adj[0]};
+                \node[font=\ttfamily\scriptsize, color=gray] at (2.4, 0) {[ ] (sin uso)};
+
+                \node[cell] (a1) at (0, -0.45) {adj[1]};
+                \draw[ptr] (a1.east) -- ++(0.6,0);
+                \node[heap] at (2.1, -0.45) {2}; \node[heap] at (2.55, -0.45) {3}; \node[heap] at (3.0, -0.45) {4}; \node[heap] at (3.45, -0.45) {5};
+                \node[font=\scriptsize, color=gray, anchor=west] at (4.0, -0.45) {(raíz: 4 vecinos)};
+
+                \node[cell] (a2) at (0, -0.90) {adj[2]};
+                \draw[ptr] (a2.east) -- ++(0.6,0);
+                \node[heap] at (2.1, -0.90) {1}; \node[heap] at (2.55, -0.90) {6};
+                \node[font=\scriptsize, color=gray, anchor=west] at (3.1, -0.90) {(padre 1, hijo 6)};
+
+                \node[cell] (a3) at (0, -1.35) {adj[3]};
+                \draw[ptr] (a3.east) -- ++(0.6,0);
+                \node[heap] at (2.1, -1.35) {1};
+                \node[font=\scriptsize, color=gray, anchor=west] at (2.7, -1.35) {(hoja)};
+
+                \node[cell] (a4) at (0, -1.80) {adj[4]};
+                \draw[ptr] (a4.east) -- ++(0.6,0);
+                \node[heap] at (2.1, -1.80) {1}; \node[heap] at (2.55, -1.80) {7}; \node[heap] at (3.0, -1.80) {8}; \node[heap] at (3.45, -1.80) {9};
+                \node[font=\scriptsize, color=gray, anchor=west] at (4.0, -1.80) {(padre 1, hijos 7,8,9)};
+
+                \node[cell] (a5) at (0, -2.25) {adj[5..6]};
+                \draw[ptr] (a5.east) -- ++(0.6,0);
+                \node[heap] at (2.1, -2.25) {1}; \node[heap] at (2.65, -2.25) {2};
+                \node[font=\scriptsize, color=gray, anchor=west] at (3.2, -2.25) {(hojas de 1 y 2)};
+
+                \node[cell] (a7) at (0, -2.70) {adj[7..9]};
+                \draw[ptr] (a7.east) -- ++(0.6,0);
+                \node[heap] at (2.1, -2.70) {4}; \node[heap] at (2.65, -2.70) {4}; \node[heap] at (3.2, -2.70) {4};
+                \node[font=\scriptsize, color=gray, anchor=west] at (3.8, -2.70) {(hojas de 4)};
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 4: ARQUITECTURA DE NUESTRO DESARROLLO EN C++
+% ==============================================================================
+\begin{frame}{3. Nuestro Desarrollo: Arquitectura Modular en C++17}
+    Implementamos tres clases desacopladas, un programa interactivo y pruebas automatizadas:
+    \vspace{0.35cm}
+    \begin{center}
+        \begin{tikzpicture}[
+            box/.style={rectangle, rounded corners, draw=unsaBlue, fill=codeBg, thick, text width=3.8cm, minimum height=2.5cm, align=left, font=\scriptsize},
+            arrow/.style={-{Stealth[length=3mm]}, thick, color=unsaGold}
+        ]
+            \node[box] (g) at (0,0) {
+                \textbf{\color{unsaBlue}1. Clase \texttt{Graph}}\\
+                \rule{\linewidth}{0.4pt}\\
+                $\bullet$ Listas \texttt{adj[1..n]}\\
+                $\bullet$ Valores \texttt{values[1..n]}\\
+                $\bullet$ Validación con \texttt{assert}
+            };
+            \node[box] (d) at (4.8,0) {
+                \textbf{\color{unsaBlue}2. Clase \texttt{DFS}}\\
+                \rule{\linewidth}{0.4pt}\\
+                $\bullet$ \texttt{dfs()} recursivo\\
+                $\bullet$ \texttt{dfsIterativo()} con pila\\
+                $\bullet$ Vectores paralelos en $O(N)$
+            };
+            \node[box] (e) at (9.6,0) {
+                \textbf{\color{unsaBlue}3. Clase \texttt{EulerTour}}\\
+                \rule{\linewidth}{0.4pt}\\
+                $\bullet$ Aplana en \texttt{flatTree[]}\\
+                $\bullet$ Construye \texttt{prefSum[]}\\
+                $\bullet$ \texttt{querySubtree(u)} $O(1)$\\
+                $\bullet$ \texttt{querySubtreeNaive(u)} $O(N)$
+            };
+            \draw[arrow] (g) -- (d);
+            \draw[arrow] (d) -- (e);
+        \end{tikzpicture}
+    \end{center}
+    \vspace{0.25cm}
+    \begin{itemize}
+        \item \textbf{\texttt{src/main.cpp}:} Lee el árbol desde archivo, imprime la tabla completa de atributos y compara consultas $O(1)$ frente a $O(N)$.
+        \item \textbf{\texttt{tests/test.cpp}:} Valida invariantes, equivalencia recursivo/iterativo, re-enraizado y casos límite.
+    \end{itemize}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 5: VECTORES PARALELOS DEL DFS EN MEMORIA (DIBUJO DE ARREGLOS)
+% ==============================================================================
+\begin{frame}{4. Estado en Memoria del DFS: Vectores Paralelos (CLRS \S20.3)}
+    En lugar de objetos nodo dispersos en memoria dinámica, nuestra clase \texttt{DFS} mantiene \textbf{5 arreglos contiguos} indexados por vértice $u \in [1..9]$ (raíz = 1, centinela \texttt{-1}):
+    \vspace{0.3cm}
+    \begin{center}
+        \begin{tikzpicture}[
+            lbl/.style={rectangle, draw=unsaBlue, fill=unsaBlue!12, minimum width=2.45cm, minimum height=0.48cm, font=\ttfamily\scriptsize\bfseries, anchor=west},
+            idx/.style={rectangle, draw=gray!50, fill=gray!15, minimum width=0.75cm, minimum height=0.45cm, font=\ttfamily\scriptsize\bfseries, anchor=west},
+            cel/.style={rectangle, draw=unsaBlue!70, fill=white, minimum width=0.75cm, minimum height=0.48cm, font=\ttfamily\scriptsize, anchor=west},
+            hi/.style={rectangle, draw=accentGreen, fill=accentGreen!18, minimum width=0.75cm, minimum height=0.48cm, font=\ttfamily\scriptsize\bfseries, anchor=west}
+        ]
+            % Encabezado indices
+            \node[lbl, fill=unsaBlue, text=white] at (0, 0) {Nodo u};
+            \foreach \x/\v in {2.45/1, 3.2/2, 3.95/3, 4.7/4, 5.45/5, 6.2/6, 6.95/7, 7.7/8, 8.45/9} {
+                \node[idx] at (\x, 0) {\v};
+            }
+
+            % parent[u]
+            \node[lbl] at (0, -0.50) {parent[u]};
+            \foreach \x/\v in {2.45/-1, 3.2/1, 3.95/1, 4.7/1, 5.45/1, 6.2/2, 6.95/4, 7.7/4, 8.45/4} {
+                \node[cel] at (\x, -0.50) {\v};
+            }
+
+            % depth[u]
+            \node[lbl] at (0, -1.00) {depth[u]};
+            \foreach \x/\v in {2.45/0, 3.2/1, 3.95/1, 4.7/1, 5.45/1, 6.2/2, 6.95/2, 7.7/2, 8.45/2} {
+                \node[cel] at (\x, -1.00) {\v};
+            }
+
+            % subtreeSize[u]
+            \node[lbl] at (0, -1.50) {subtreeSize[u]};
+            \node[cel] at (2.45, -1.50) {9}; \node[cel] at (3.2, -1.50) {2}; \node[cel] at (3.95, -1.50) {1};
+            \node[hi]  at (4.7, -1.50) {4};
+            \node[cel] at (5.45, -1.50) {1}; \node[cel] at (6.2, -1.50) {1}; \node[cel] at (6.95, -1.50) {1}; \node[cel] at (7.7, -1.50) {1}; \node[cel] at (8.45, -1.50) {1};
+
+            % tIn[u]
+            \node[lbl] at (0, -2.00) {tIn[u]};
+            \node[cel] at (2.45, -2.00) {0}; \node[cel] at (3.2, -2.00) {1}; \node[cel] at (3.95, -2.00) {3};
+            \node[hi]  at (4.7, -2.00) {4};
+            \node[cel] at (5.45, -2.00) {8}; \node[cel] at (6.2, -2.00) {2}; \node[cel] at (6.95, -2.00) {5}; \node[cel] at (7.7, -2.00) {6}; \node[cel] at (8.45, -2.00) {7};
+
+            % tOut[u]
+            \node[lbl] at (0, -2.50) {tOut[u]};
+            \node[cel] at (2.45, -2.00-0.50) {8}; \node[cel] at (3.2, -2.50) {2}; \node[cel] at (3.95, -2.50) {3};
+            \node[hi]  at (4.7, -2.50) {7};
+            \node[cel] at (5.45, -2.50) {8}; \node[cel] at (6.2, -2.50) {2}; \node[cel] at (6.95, -2.50) {5}; \node[cel] at (7.7, -2.50) {6}; \node[cel] at (8.45, -2.50) {7};
+        \end{tikzpicture}
+    \end{center}
+    \vspace{0.2cm}
+    \small \textbf{Invariante del Paréntesis (CLRS \S20.3):} Para el nodo \textcolor{accentGreen}{\textbf{4}}, $\text{tIn}[4] = 4$ y $\text{tOut}[4] = 7$, por lo que $\text{subtreeSize}[4] = 7 - 4 + 1 = 4$ nodos ($\{4, 7, 8, 9\}$).
+\end{frame}
+
+% ==============================================================================
+% SLIDE 6: DFS RECURSIVO VS ITERATIVO (POR QUE IMPLEMENTAMOS AMBOS)
+% ==============================================================================
+\begin{frame}[fragile]{5. Implementación del DFS: Recursivo vs. Iterativo (\texttt{src/DFS.cpp})}
+    \begin{columns}[T]
+        \begin{column}{0.49\textwidth}
+\begin{lstlisting}[title={DFS Recursivo — Elegante, pero limitado por pila}]
+void DFS::dfsRecur(int u, int p, int d) {
+  parent[u] = p;
+  depth[u] = d;
+  subtreeSize[u] = 1;
+  tIn[u] = TIME++;
+  visitOrder.push_back(u);
+
+  for (const int &v : graph.neighbors(u)) {
+    if (v == p) continue;
+    dfsRecur(v, u, d + 1);
+    subtreeSize[u] += subtreeSize[v];
+  }
+  tOut[u] = TIME - 1;
+}
+\end{lstlisting}
+        \end{column}
+        
+        \begin{column}{0.48\textwidth}
+            \textbf{¿Por qué programamos \texttt{dfsIterativo()}?}
+            \begin{itemize}
+                \item En un árbol degenerado (\textbf{cadena} $1 - 2 - \dots - N$), la recursión alcanza profundidad $N$.
+                \item Para $N = 10^5$ o $10^6$, la pila de llamadas del sistema operativo ($\approx 8\text{ MB}$) sufre \textbf{\color{softRed}Stack Overflow}.
+                \item Con \texttt{std::stack<Data>} explícito en el \emph{heap}, simulamos entrada (\texttt{tIn}) y salida (\texttt{tOut}, \texttt{subtreeSize[p] += subtreeSize[u]}) sin límite de profundidad.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 7: APLANAMIENTO EULER TOUR EN MEMORIA (DIBUJO CONTIGUO + PREFIX SUM)
+% ==============================================================================
+\begin{frame}{6. Aplanamiento Euler Tour y Sumas de Prefijos (Laaksonen Cap. 11.2)}
+    Al registrar los nodos en orden de descubrimiento (\texttt{flatTree}), todo subárbol se convierte en un \textbf{intervalo contiguo} $[\text{tIn}[u], \text{tOut}[u]]$:
+    \vspace{0.25cm}
+    \begin{center}
+        \begin{tikzpicture}[
+            lbl/.style={rectangle, draw=unsaBlue, fill=unsaBlue!12, minimum width=2.45cm, minimum height=0.46cm, font=\ttfamily\scriptsize\bfseries, anchor=west},
+            idx/.style={rectangle, draw=gray!50, fill=gray!15, minimum width=0.75cm, minimum height=0.42cm, font=\ttfamily\scriptsize, anchor=west},
+            cel/.style={rectangle, draw=unsaBlue!70, fill=white, minimum width=0.75cm, minimum height=0.46cm, font=\ttfamily\scriptsize, anchor=west},
+            sub2/.style={rectangle, draw=unsaGold, fill=unsaGold!25, minimum width=0.75cm, minimum height=0.46cm, font=\ttfamily\scriptsize\bfseries, anchor=west},
+            sub4/.style={rectangle, draw=accentGreen, fill=accentGreen!22, minimum width=0.75cm, minimum height=0.46cm, font=\ttfamily\scriptsize\bfseries, anchor=west}
+        ]
+            % Indices TIMER
+            \node[lbl, fill=unsaBlue, text=white] at (0, 0) {Índice (TIME)};
+            \foreach \x/\v in {2.45/0, 3.2/1, 3.95/2, 4.7/3, 5.45/4, 6.2/5, 6.95/6, 7.7/7, 8.45/8} {
+                \node[idx] at (\x, 0) {\v};
+            }
+
+            % flatTree
+            \node[lbl] at (0, -0.48) {flatTree[]};
+            \node[cel]  at (2.45, -0.48) {1};
+            \node[sub2] at (3.20, -0.48) {2};
+            \node[sub2] at (3.95, -0.48) {6};
+            \node[cel]  at (4.70, -0.48) {3};
+            \node[sub4] at (5.45, -0.48) {4};
+            \node[sub4] at (6.20, -0.48) {7};
+            \node[sub4] at (6.95, -0.48) {8};
+            \node[sub4] at (7.70, -0.48) {9};
+            \node[cel]  at (8.45, -0.48) {5};
+
+            % values
+            \node[lbl] at (0, -0.96) {Valor nodo};
+            \node[cel]  at (2.45, -0.96) {2};
+            \node[sub2] at (3.20, -0.96) {3};
+            \node[sub2] at (3.95, -0.96) {4};
+            \node[cel]  at (4.70, -0.96) {5};
+            \node[sub4] at (5.45, -0.96) {3};
+            \node[sub4] at (6.20, -0.96) {4};
+            \node[sub4] at (6.95, -0.96) {3};
+            \node[sub4] at (7.70, -0.96) {1};
+            \node[cel]  at (8.45, -0.96) {1};
+
+            % prefSum
+            \node[lbl] at (0, -1.44) {prefSum[i+1]};
+            \node[cel]  at (2.45, -1.44) {2};
+            \node[cel]  at (3.20, -1.44) {5};
+            \node[cel]  at (3.95, -1.44) {9};
+            \node[cel, fill=unsaBlue!15, font=\ttfamily\scriptsize\bfseries] at (4.70, -1.44) {14};
+            \node[cel]  at (5.45, -1.44) {17};
+            \node[cel]  at (6.20, -1.44) {21};
+            \node[cel]  at (6.95, -1.44) {24};
+            \node[cel, fill=accentGreen!25, font=\ttfamily\scriptsize\bfseries] at (7.70, -1.44) {25};
+            \node[cel]  at (8.45, -1.44) {26};
+
+            % Llaves inferiores
+            \draw[decorate, decoration={brace, amplitude=5pt, mirror}, thick, color=unsaGold!90!black]
+                (3.22, -1.78) -- (4.68, -1.78) node[midway, below=5pt, font=\scriptsize\bfseries] {Subárbol(2): $[1..2]$};
+            \draw[decorate, decoration={brace, amplitude=5pt, mirror}, thick, color=accentGreen]
+                (5.47, -1.78) -- (8.43, -1.78) node[midway, below=5pt, font=\scriptsize\bfseries] {Subárbol(4): $[4..7]$};
+        \end{tikzpicture}
+    \end{center}
+    \vspace{0.55cm}
+    \small \textbf{Consulta en $O(1)$:} $\text{querySubtree}(4) = \text{prefSum}[7 + 1] - \text{prefSum}[4] = 25 - 14 = \mathbf{11}$ ($3 + 4 + 3 + 1$).
+\end{frame}
+
+% ==============================================================================
+% SLIDE 8: ANALISIS TEORICO DE COMPLEJIDAD
+% ==============================================================================
+\begin{frame}{7. Análisis Teórico de Complejidad}
+    \begin{center}
+        \begin{tabular}{@{}lccc@{}}
+            \toprule
+            \textbf{Operación / Fase} & \textbf{Tiempo} & \textbf{Espacio} & \textbf{Justificación} \\
+            \midrule
+            Construcción de \texttt{Graph} & $O(N)$ & $O(N)$ & $N$ nodos y $N-1$ aristas en listas \texttt{adj}. \\
+            Recorrido \texttt{DFS} (rec. o iter.) & $O(N)$ & $O(N)$ & Cada vértice y arista se procesa una sola vez. \\
+            Construcción de \texttt{prefSum} & $O(N)$ & $O(N)$ & Una pasada lineal sobre \texttt{flatTree}. \\
+            \textbf{\texttt{querySubtree(u)} (Euler)} & $\mathbf{O(1)}$ & $O(1)$ & Una resta: \texttt{prefSum[r + 1] - prefSum[l]}. \\
+            \texttt{querySubtreeNaive(u)} & $O(N)$ & $O(1)$ & Bucle sobre todo el subárbol (peor caso: raíz). \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \vspace{0.35cm}
+    \begin{block}{Impacto en $Q$ consultas sobre un árbol de $N$ nodos}
+        \begin{itemize}
+            \item \textbf{Sin preprocesamiento (Ingenuo):} $O(N \cdot Q)$ — cuadrático si $Q \approx N$.
+            \item \textbf{Con Euler Tour + Prefix Sums:} $O(N + Q)$ — lineal y óptimo para árboles estáticos.
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 9: RESULTADOS EXPERIMENTALES REALES (BENCHMARK.CPP)
+% ==============================================================================
+\begin{frame}{8. Evaluación Experimental Real (\texttt{experiments/benchmark.cpp})}
+    Mediciones ejecutadas con semilla fija (\texttt{srand(12345)}), compilación \texttt{-O2} y $Q = 500$ consultas aleatorias por escenario:
+    \vspace{0.2cm}
+    \begin{center}
+        \scriptsize
+        \begin{tabular}{@{}r l r r r r@{}}
+            \toprule
+            \textbf{Nodos ($N$)} & \textbf{Topología} & \textbf{DFS Rec (ms)} & \textbf{DFS Iter (ms)} & \textbf{Euler $O(1)$ (ms)} & \textbf{Ingenuo $O(N)$ (ms)} \\
+            \midrule
+            $1\,000$ & Aleatorio & $0.0256$ & $0.0553$ & $0.0007$ & $0.0084$ \\
+            $1\,000$ & Cadena    & $0.0719$ & $0.0497$ & $0.0007$ & $0.3603$ \\
+            \midrule
+            $10\,000$ & Aleatorio & $0.4115$ & $0.7371$ & $0.0015$ & $0.0120$ \\
+            $10\,000$ & Cadena    & $0.8822$ & $0.4785$ & $0.0009$ & $3.2813$ \\
+            \midrule
+            $100\,000$ & Aleatorio & $7.5901$ & $14.5107$ & $0.0059$ & $0.0203$ \\
+            $100\,000$ & Cadena    & \textcolor{softRed}{\textbf{Stack Limit}} & $\mathbf{5.5334}$ & $\mathbf{0.0109}$ & $\mathbf{30.5447}$ \\
+            \midrule
+            $1\,000\,000$ & Aleatorio & $203.5640$ & $316.2490$ & $0.0141$ & $0.0702$ \\
+            $1\,000\,000$ & Cadena    & \textcolor{softRed}{\textbf{Stack Limit}} & $\mathbf{53.9482}$ & $\mathbf{0.0131}$ & $\mathbf{340.6280}$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \vspace{0.15cm}
+    \begin{itemize}
+        \item \textbf{Aceleración de $26\,000\times$:} Para $N = 10^6$ en cadena, Euler Tour responde las 500 consultas en \textbf{$0.013\text{ ms}$} frente a \textbf{$340.628\text{ ms}$} del método ingenuo.
+        \item \textbf{Estabilidad:} En árboles aleatorios la profundidad es $O(\log N)$ y el método ingenuo visita pocos nodos; en cadena la profundidad es $O(N)$ y solo \texttt{dfsIterativo()} sobrevive sin desbordar pila.
+    \end{itemize}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 10: APLICACION A PROGRAMACION COMPETITIVA (CODEFORCES 1006E)
+% ==============================================================================
+\begin{frame}[fragile]{9. Aplicación Competitiva: Codeforces 1006E (\textit{Military Problem})}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{Problema ($N, Q \le 2 \cdot 10^5$):}
+            \begin{itemize}
+                \item Un ejército de $N$ oficiales forma un árbol enraizado en el comandante $1$.
+                \item Una orden se propaga por DFS visitando subordinados directos en \textbf{orden creciente}.
+                \item Consulta $(u, k)$: hallar el $k$-ésimo oficial en recibir la orden dentro del subárbol de $u$, o \texttt{-1} si hay menos de $k$.
+            \end{itemize}
+            \vspace{0.15cm}
+            \textbf{Impacto de nuestra estructura:}
+            \begin{itemize}
+                \item DFS por consulta: $O(N \cdot Q) \approx 4 \cdot 10^{10}$ ops (\textbf{\color{softRed}TLE}).
+                \item Con \texttt{visitOrder}, \texttt{tIn} y \texttt{subtreeSize}: \textbf{\color{accentGreen}$O(N \log N + Q)$ (Accepted)}.
+            \end{itemize}
+        \end{column}
+        
+        \begin{column}{0.49\textwidth}
+\begin{lstlisting}[title={codeforce/solution.cpp (Solución Accepted)}]
+// 1. Ordenar hijos y aplanar el arbol en O(N log N)
+for (int i = 1; i <= n; ++i)
+    sort(adj[i].begin(), adj[i].end());
+dfs(1);
+
+// 2. Responder cada consulta en O(1)
+while (q--) {
+    int u, k;
+    cin >> u >> k;
+    if (k > subtreeSize[u]) {
+        cout << -1 << '\n';
+    } else {
+        cout << visitOrder[tIn[u] + k - 1] << '\n';
+    }
+}
+\end{lstlisting}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 11: PREGUNTAS DE COMPRENSION PARA LA CLASE
+% ==============================================================================
+\begin{frame}{10. Preguntas de Comprensión y Razonamiento}
+    \begin{block}{Pregunta 1 — Invariante de contigüidad}
+        ¿Por qué los nodos del subárbol de cualquier vértice $u$ siempre ocupan un \textbf{rango contiguo} $[\text{tIn}[u], \text{tOut}[u]]$ en el arreglo \texttt{visitOrder}, y nunca aparecen intercalados con nodos de otra rama?
+    \end{block}
+    \vspace{0.35cm}
+    \begin{block}{Pregunta 2 — Limitaciones y elección de estructura}
+        En nuestra implementación con \texttt{prefSum}, consultar la suma de un subárbol toma $O(1)$. ¿Qué ocurriría con el costo de \textbf{actualizar} el valor de un nodo $u$ ($O(N)$), y qué estructura adicional combinaríamos con el arreglo \texttt{flatTree} si tuviéramos $10^5$ actualizaciones intercaladas con consultas?
+    \end{block}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 12: BIBLIOGRAFIA Y REPOSITORIO
+% ==============================================================================
+\begin{frame}{11. Referencias Bibliográficas y Repositorio}
+    \textbf{Bibliografía obligatoria contrastada:}
+    \begin{itemize}
+        \item Cormen, T. H., Leiserson, C. E., Rivest, R. L. y Stein, C. (2022). \textit{Introduction to Algorithms}, 4.\textsuperscript{a} ed., MIT Press: \S10.3 (\textit{Representing Rooted Trees}), \S20.1 (\textit{Representations of Graphs}) y \S20.3 (\textit{Depth-First Search}).
+        \item Laaksonen, A. (2024). \textit{Guide to Competitive Programming}, 3.\textsuperscript{a} ed., Springer, Cap. 11 (\textit{Tree Algorithms}).
+    \end{itemize}
+    \vspace{0.3cm}
+    \begin{block}{Evidencia de Implementación y Reproducibilidad}
+        \begin{itemize}
+            \item \textbf{Repositorio GitHub:} \texttt{https://github.com/Kathia-dod/Arboles-enraizados-y-DFS.git}
+            \item \textbf{Comandos de verificación:} \texttt{make} (app interactiva), \texttt{make test} (pruebas unitarias), \texttt{make bench} (experimentos).
+        \end{itemize}
+    \end{block}
+    \vspace{0.2cm}
+    \begin{center}
+        \Large \textbf{\color{unsaBlue}¿Preguntas?}
+    \end{center}
+\end{frame}
+
+\end{document}

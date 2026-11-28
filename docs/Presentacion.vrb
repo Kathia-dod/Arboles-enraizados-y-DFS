@@ -1,0 +1,37 @@
+\frametitle{9. Aplicación Competitiva: Codeforces 1006E (\textit {Military Problem})}
+\begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{Problema ($N, Q \le 2 \cdot 10^5$):}
+            \begin{itemize}
+                \item Un ejército de $N$ oficiales forma un árbol enraizado en el comandante $1$.
+                \item Una orden se propaga por DFS visitando subordinados directos en \textbf{orden creciente}.
+                \item Consulta $(u, k)$: hallar el $k$-ésimo oficial en recibir la orden dentro del subárbol de $u$, o \texttt{-1} si hay menos de $k$.
+            \end{itemize}
+            \vspace{0.15cm}
+            \textbf{Impacto de nuestra estructura:}
+            \begin{itemize}
+                \item DFS por consulta: $O(N \cdot Q) \approx 4 \cdot 10^{10}$ ops (\textbf{\color{softRed}TLE}).
+                \item Con \texttt{visitOrder}, \texttt{tIn} y \texttt{subtreeSize}: \textbf{\color{accentGreen}$O(N \log N + Q)$ (Accepted)}.
+            \end{itemize}
+        \end{column}
+
+        \begin{column}{0.49\textwidth}
+\begin{lstlisting}[title={codeforce/solution.cpp (Solución Accepted)}]
+// 1. Ordenar hijos y aplanar el arbol en O(N log N)
+for (int i = 1; i <= n; ++i)
+    sort(adj[i].begin(), adj[i].end());
+dfs(1);
+
+// 2. Responder cada consulta en O(1)
+while (q--) {
+    int u, k;
+    cin >> u >> k;
+    if (k > subtreeSize[u]) {
+        cout << -1 << '\n';
+    } else {
+        cout << visitOrder[tIn[u] + k - 1] << '\n';
+    }
+}
+\end{lstlisting}
+        \end{column}
+    \end{columns}
