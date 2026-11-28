@@ -39,10 +39,26 @@ int main() {
     srand(12345);
     int n = 10;
 
-    Graph randomTree = buildRandomTree(n);
+    Graph g = buildRandomTree(n);
     Graph chainTree = buildChainTree(n);
-
+    
+    DFS dfsRec(g, 1);
+    auto start = std::chrono::high_resolution_clock::now();
+    dfsRec.dfs();
+    auto end = std::chrono::high_resolution_clock::now();
+    double recursiveTime =
+        std::chrono::duration<double, std::milli>(end - start).count();
+    
+    DFS dfsIt(g, 1);
+    start = std::chrono::high_resolution_clock::now();
+    dfsIt.dfsIterativo();
+    end = std::chrono::high_resolution_clock::now();
+    double iterativeTime =
+        std::chrono::duration<double, std::milli>(end - start).count();
+        
     std::cout << "Arboles creados\n";
+    std::cout << "DFS recursivo: " << recursiveTime << " ms\n";
+    std::cout << "DFS iterativo: " << iterativeTime << " ms\n";
     return 0;
 }
 
