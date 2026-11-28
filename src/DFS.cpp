@@ -48,3 +48,56 @@ int DFS::getTIn(int u) const { return tIn[u]; }
 
 int DFS::getTOut(int u) const { return tOut[u]; }
 
+int DFS::dfsIterativo() {
+  for(sizet = 0; i <= graph.size(), ++i){
+    parent[i] = -1;
+    depth[i] = 0;
+    subtreeSize[i] = 1;
+    tIn[i] = -1;
+    tOut[i] = -1;
+  }
+  TIME = 0;
+  visitOrder.clear();
+  
+  struct Data {
+    int u, p, idx;
+  }
+
+  std::stack<Data> s;
+
+  parent[root] = -1;
+  depht[root] = 0;
+  tIn[root] = TIME++;
+  visitOrder.push_back(root);
+  s.push({root, -1, 0});
+
+  while(!s.empty()) {
+    Data f = s.top();
+    s.pop();
+
+    int u = f.u,
+        p = f.p,
+        idx = f.idx;
+
+    const auto& vecinos = graph.neighbors(u);
+
+    if(idx < vecinos.size()){
+      s.push({u,p, idx + 1});
+      int v = vecinos[idx];
+      if (v == p) continue;
+
+      parent[v] = u;
+      depth[v] = depth[u] + 1;
+      tIn[v] = TIME++;
+      visitOrder.push_back(v);
+      s.push({v, u, 0});
+    }
+    else {
+      tOut[u] = TIME - 1;
+      if(p != -1) 
+        subtreeSize[p] += subtreeSize[u];
+    }
+  }
+
+}
+

@@ -24,13 +24,14 @@ class DFS{
     DFS(const Grapth& g, int r = 0);
     
     void dfs();
+    void dfsIterativo();
 
     int getParent(int u) const;
     int getDepth(int u) const;
     int getSubtreeSize(int u) const;
     int getTIn(int u) const;
     int getIOunt(int u) const;
-    
+    std::vector<int> getVisitOrder() const;
 }
 
 #endif
