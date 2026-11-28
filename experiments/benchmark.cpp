@@ -8,5 +8,19 @@
 #include <cstdlib>
 #include <iomanip>
 
-using namespace std;
-using namespace std::chrono;
+Graph buildRandomTree(int n) {
+    Graph g(n);
+
+    for (int i = 2; i <= n; i++) {
+        int parent = rand() % (i - 1) + 1;
+        g.addEdge(parent, i);
+    }
+
+    for (int i = 1; i <= n; i++) 
+        g.setValue(i, 1); 
+
+    return g;
+}
+
+
+
