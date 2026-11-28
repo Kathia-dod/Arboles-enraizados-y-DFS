@@ -96,6 +96,7 @@ int DFS::dfsIterativo() {
       tOut[u] = TIME - 1;
       if(p != -1) 
         subtreeSize[p] += subtreeSize[u];
+      s.pop();
     }
   }
 
