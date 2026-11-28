@@ -35,4 +35,16 @@ Graph buildChainTree(int n) {
 }
 
 
+int main() {
+    srand(12345);
+    int n = 10;
+
+    Graph randomTree = buildRandomTree(n);
+    Graph chainTree = buildChainTree(n);
+
+    std::cout << "Arboles creados\n";
+    return 0;
+}
+
+
 
