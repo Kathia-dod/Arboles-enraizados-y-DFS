@@ -19,4 +19,7 @@ long long Graph::getValue(int u) const {
  return value[u];
 } 
 
+std::vector<int> Graph::neighbors(int u) const {
+  return adj[u];
+}
 
