@@ -19,10 +19,10 @@ class EulerTour{
 
     void build();
 
-    long long querySuntree(int u) const;
+    long long querySubtree(int u) const;
     long long querySubtreeNaive(int u) const;
 
-    void printTable() const;
-}
+    void printTable(const DFS& d) const;
+};
 
 #endif
