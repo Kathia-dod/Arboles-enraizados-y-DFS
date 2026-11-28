@@ -1,13 +1,16 @@
 #include "Graph.hpp"
+#include "<cassert>"
 
 Graph::Graph(int v) : n(v);
 
 void Graph::addEdge(int u, int v) {
+  assert(u >= 1 && u <= n && v >= 1 && v <= n);
   adj[u].push_back(v);
   adj[v].push_back(u);
 }
 
 void Graph::setValue(int u, long long x) {
+  assert(u >= 1 && u <= n);
   value[u] = x;
 }
 
@@ -16,10 +19,12 @@ int Graph::size() const {
 }
 
 long long Graph::getValue(int u) const {
- return value[u];
+  assert(u >= 1 && u <= n);
+  return value[u];
 } 
 
 std::vector<int> Graph::neighbors(int u) const {
+  assert(u >= 1 && u <= n);
   return adj[u];
 }
 
