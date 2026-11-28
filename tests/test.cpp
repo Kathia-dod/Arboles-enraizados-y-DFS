@@ -6,12 +6,18 @@
 
 void test_laaksonen_tree() {
     Graph tree(9);
-    tree.addEdge(1, 2); tree.addEdge(1, 3); tree.addEdge(1, 4); tree.addEdge(1, 5);
+    tree.addEdge(1, 2); 
+    tree.addEdge(1, 3); 
+    tree.addEdge(1, 4); 
+    tree.addEdge(1, 5);
     tree.addEdge(2, 6);
-    tree.addEdge(4, 7); tree.addEdge(4, 8); tree.addEdge(4, 9);
+    tree.addEdge(4, 7); 
+    tree.addEdge(4, 8); 
+    tree.addEdge(4, 9);
 
     int vals[] = {0, 2, 3, 5, 3, 1, 4, 4, 3, 1};
-    for (int i = 1; i <= 9; ++i) tree.setValue(i, vals[i]);
+    for (int i = 1; i <= 9; ++i) 
+      tree.setValue(i, vals[i]);
 
     DFS dfs_rec(tree, 1);
     dfs_rec.dfs();

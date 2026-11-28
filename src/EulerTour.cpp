@@ -25,7 +25,7 @@ void EulerTour::build() {
 
 long long EulerTour::querySubtree(int u) const {
   int l = tIn[u];
-  int r = tOur[u];
+  int r = tOut[u];
   return prefSum[r + 1] - prefSum[l];
 }
 
@@ -45,7 +45,7 @@ void EulerTour::printTable(const DFS& d) const {
     std::cout << i << " | " 
               << d.getParent(i) << " | " 
               << d.getDepth(i) << " | " 
-              << d.setSubtreeSize(i) << " | " 
+              << d.getSubtreeSize(i) << " | " 
               << tIn[i] << " | " 
               << tOut[i] << " | " 
               << graph.getValue(i) << '\n';
