@@ -1,8 +1,22 @@
+# Binarios ejecutables compilados
 tree_app
-test_dfs
-test_euler
+run_tests
 benchmark
-*.o
 *.out
-.vscode/
-.DS_Store
+*.exe
+
+# Archivos auxiliares generados por pdflatex / latexmk
+docs/*.aux
+docs/*.fdb_latexmk
+docs/*.fls
+docs/*.log
+docs/*.nav
+docs/*.out
+docs/*.snm
+docs/*.synctex.gz
+docs/*.toc
+docs/*.vrb
+
+# Libros PDF de referencia (evitar subir archivos pesados a GitHub)
+docs/CLRS.pdf
+docs/GuideToCompetitiveProgramming.pdf
