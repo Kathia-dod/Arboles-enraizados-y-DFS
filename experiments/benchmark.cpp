@@ -76,11 +76,14 @@ int main() {
 
             for (int i = 0; i < Q; i++) 
                 queries[i] = rand() % n + 1;
+                
+            long long fastSum = 0;
+            long long naiveSum = 0;
 
             start = std::chrono::high_resolution_clock::now();
 
             for (int i = 0; i < Q; i++) 
-                euler.querySubtree(queries[i]);            
+                fastSum += euler.querySubtree(queries[i]);            
 
             end = std::chrono::high_resolution_clock::now();
 
@@ -89,7 +92,7 @@ int main() {
             start = std::chrono::high_resolution_clock::now();
 
             for (int i = 0; i < Q; i++) 
-                euler.querySubtreeNaive(queries[i]);  
+                naiveSum += euler.querySubtreeNaive(queries[i]);  
 
             end = std::chrono::high_resolution_clock::now();
 
@@ -98,7 +101,13 @@ int main() {
             std::cout << "DFS recursivo: " << recursiveTime << " ms\n";
             std::cout << "DFS iterativo: " << iterativeTime << " ms\n";
             std::cout << "Consultas Euler Tour: " << fastQueryTime << " ms\n";
-            std::cout << "Consultas ingenuas: "<< naiveQueryTime << " ms\n";               
+            std::cout << "Consultas ingenuas: "<< naiveQueryTime << " ms\n"; 
+            
+            if (fastSum == naiveSum) {
+                std::cout << "verificacion: correcta\n";
+            } else {
+                std::cout << "verificacion: resultados diferentes\n";
+            }              
             
         }
     }
