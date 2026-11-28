@@ -1,7 +1,12 @@
 #include "Graph.hpp"
 #include "<cassert>"
 
-Graph::Graph(int v) : n(v);
+Graph::Graph(int v) {
+  n = v;
+  adj.resize(v + 1);
+  for(int i = 0; i <= v; ++i) 
+    values.push_back(0);
+}
 
 void Graph::addEdge(int u, int v) {
   assert(u >= 1 && u <= n && v >= 1 && v <= n);

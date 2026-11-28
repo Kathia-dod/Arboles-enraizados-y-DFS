@@ -16,7 +16,35 @@ void DFS::dfsRecur(int u, int p, int d) {
   depth[u] = d;
   subtree[u] = 1;
   tIn[u] = TIME++;
+  visitOrder.push_back(u);
 
+  for(const int &v : g.neighbors(u)) {
+    if(v == p) continue;
+    dfsRecur(v, u, d + 1);
+    subtreeSize[u] += subtreeSize[v];
+  }
+
+  tour[u] = TIME - 1;
 }
 
+void DFS::dfs() {
+  for(size_t = 0; i <= graph.size(); ++i){
+    parent[i] = -1;
+    tIn[i] = -1;
+    tOut[i] = -1;
+  }
+  TIME = 0;
+  visitOrder.clear();
+  dfsRecur(root, -1, 0);
+}
+
+int DFS::getParent(int u) const { return parent[u]; }
+
+int DFS::getDepht(int u) const { return depth[u]; }
+
+int DFS::getSubtreeSize(int u) const { return subtreeSize[u]; }
+
+int DFS::getTIn(int u) const { return tIn[u]; }
+
+int DFS::getTOut(int u) const { return tOut[u]; }
 
