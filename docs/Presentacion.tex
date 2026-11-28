@@ -109,6 +109,31 @@
     \end{columns}
 \end{frame}
 
+\begin{frame}{Fundamentos:}
+    \begin{columns}[T]
+        \begin{column}{0.50\textwidth}
+            
+            \begin{itemize}
+                \item \textbf{Raíz} $r$: único nodo sin padre. \textbf{Hoja}: nodo sin hijos.
+                \item \textbf{Profundidad} $\text{depth}[u]$: aristas de $r$ a $u$.
+                \item \textbf{Subárbol} de $u$: $u$ y todos sus descendientes; su \textbf{tamaño} cuenta sus nodos.
+                \item \textbf{DFS}: avanza lo más profundo posible antes de retroceder; \emph{descubre} $u$ al entrar y \emph{termina} $u$ al salir.
+                \item $\text{tIn}[u]$: posición de $u$ en el orden de descubrimiento. $\text{tOut}[u]$: última posición dentro de su subárbol.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Lema de contigüidad}
+                Los nodos con posición en $[\text{tIn}[u], \text{tOut}[u]]$ son exactamente el subárbol de $u$.
+            \end{block}
+            \small
+            \textbf{Por qué se cumple:}
+            \begin{enumerate}
+                \item \texttt{dfs(u)} no retorna hasta que terminan todos sus hijos: cada descendiente se descubre dentro de esa llamada.
+                \item Mientras \texttt{dfs(u)} está activa solo se baja por aristas padre$\to$hijo: no se visita nada ajeno al subárbol.
+            \end{enumerate}
+        \end{column}
+    \end{columns}
+\end{frame}
 % ==============================================================================
 % SLIDE 3: REPRESENTACION EN MEMORIA (DIBUJO DETALLADO DE ADJ[])
 % ==============================================================================
