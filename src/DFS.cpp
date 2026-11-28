@@ -48,7 +48,9 @@ int DFS::getTIn(int u) const { return tIn[u]; }
 
 int DFS::getTOut(int u) const { return tOut[u]; }
 
-int DFS::dfsIterativo() {
+std::vector<int> DFS::getVisitOrder() const { return visitOrder; }
+
+void DFS::dfsIterativo() {
   for(sizet = 0; i <= graph.size(), ++i){
     parent[i] = -1;
     depth[i] = 0;

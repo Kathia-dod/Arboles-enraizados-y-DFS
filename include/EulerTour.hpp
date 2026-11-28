@@ -6,7 +6,22 @@
 #include <vector>
 
 class EulerTour{
+  private:
+    std::vector<int> flatTree;
+    std::vector<long long> prefSum;
+    std::vector<int> tIn;
+    std::vector<int> tOut;
+    std::vector<int> subtreeSize;
+  
+  public:
+    EulerTour(const Graph& g, const DFS& d);
 
+    void build();
+
+    long long querySuntree(int u) const;
+    long long querySubtreeNaive(int u) const;
+
+    void printTable() const;
 }
 
 #endif
