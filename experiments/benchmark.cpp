@@ -39,6 +39,7 @@ Graph buildChainTree(int n) {
 int main() {
     srand(12345);
     const int RECURSIVE_LIMIT = 10000;
+    const int Q = 500;  
     std::vector<int> sizes = {1000, 10000, 100000, 1000000};
     
     for (int n : sizes) {
@@ -67,12 +68,38 @@ int main() {
             auto end = std::chrono::high_resolution_clock::now();
             iterativeTime = std::chrono::duration<double, std::milli>(end - start).count();
             
-            if (recursiveTime >= 0) 
-            	std::cout << "DFS recursivo: " << recursiveTime << " ms\n";
-            else
-                std::cout << "DFS recursivo: no ejecutado\n";
-                
+            DFS &dfsUsed = (recursiveTime >= 0) ? dfsRec : dfsIt;
+            EulerTour euler(g, dfsUsed);
+            euler.build();
+            
+            std::vector<int> queries(Q);
+
+            for (int i = 0; i < Q; i++) 
+                queries[i] = rand() % n + 1;
+
+            start = std::chrono::high_resolution_clock::now();
+
+            for (int i = 0; i < Q; i++) 
+                euler.querySubtree(queries[i]);            
+
+            end = std::chrono::high_resolution_clock::now();
+
+            double fastQueryTime = std::chrono::duration<double, std::milli>(end - start).count();
+
+            start = std::chrono::high_resolution_clock::now();
+
+            for (int i = 0; i < Q; i++) 
+                euler.querySubtreeNaive(queries[i]);  
+
+            end = std::chrono::high_resolution_clock::now();
+
+            double naiveQueryTime = std::chrono::duration<double, std::milli>(end - start).count();
+            
+            std::cout << "DFS recursivo: " << recursiveTime << " ms\n";
             std::cout << "DFS iterativo: " << iterativeTime << " ms\n";
+            std::cout << "Consultas Euler Tour: " << fastQueryTime << " ms\n";
+            std::cout << "Consultas ingenuas: "<< naiveQueryTime << " ms\n";               
+            
         }
     }
             
