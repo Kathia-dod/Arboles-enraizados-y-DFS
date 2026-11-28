@@ -1,7 +1,7 @@
 #include "DFS.hpp"
 #include <stack>
 #include <algorithm>
-#include <assert>
+#include <cassert>
 
 DFS::DFS(const Graph& g, int r) : graph(g), root(r), TIME(0),
                                   parent(g.size() + 1, -1),
@@ -14,21 +14,21 @@ DFS::DFS(const Graph& g, int r) : graph(g), root(r), TIME(0),
 void DFS::dfsRecur(int u, int p, int d) {
   parent[u] = p;
   depth[u] = d;
-  subtree[u] = 1;
+  subtreeSize[u] = 1;
   tIn[u] = TIME++;
   visitOrder.push_back(u);
 
-  for(const int &v : g.neighbors(u)) {
+  for(const int &v : graph.neighbors(u)) {
     if(v == p) continue;
     dfsRecur(v, u, d + 1);
     subtreeSize[u] += subtreeSize[v];
   }
 
-  tour[u] = TIME - 1;
+  tOur[u] = TIME - 1;
 }
 
 void DFS::dfs() {
-  for(size_t = 0; i <= graph.size(); ++i){
+  for(int i = 0; i <= graph.size(); ++i){
     parent[i] = -1;
     tIn[i] = -1;
     tOut[i] = -1;
@@ -40,7 +40,7 @@ void DFS::dfs() {
 
 int DFS::getParent(int u) const { return parent[u]; }
 
-int DFS::getDepht(int u) const { return depth[u]; }
+int DFS::getDepth(int u) const { return depth[u]; }
 
 int DFS::getSubtreeSize(int u) const { return subtreeSize[u]; }
 
@@ -51,7 +51,7 @@ int DFS::getTOut(int u) const { return tOut[u]; }
 std::vector<int> DFS::getVisitOrder() const { return visitOrder; }
 
 void DFS::dfsIterativo() {
-  for(sizet = 0; i <= graph.size(), ++i){
+  for(size_t i = 0; i <= graph.size(); ++i){
     parent[i] = -1;
     depth[i] = 0;
     subtreeSize[i] = 1;
@@ -62,13 +62,14 @@ void DFS::dfsIterativo() {
   visitOrder.clear();
   
   struct Data {
-    int u, p, idx;
-  }
+    int u, p; 
+    size_t idx;
+  };
 
   std::stack<Data> s;
 
   parent[root] = -1;
-  depht[root] = 0;
+  depth[root] = 0;
   tIn[root] = TIME++;
   visitOrder.push_back(root);
   s.push({root, -1, 0});
@@ -78,8 +79,8 @@ void DFS::dfsIterativo() {
     s.pop();
 
     int u = f.u,
-        p = f.p,
-        idx = f.idx;
+        p = f.p;
+    size_t idx = f.idx;
 
     const auto& vecinos = graph.neighbors(u);
 
@@ -98,7 +99,6 @@ void DFS::dfsIterativo() {
       tOut[u] = TIME - 1;
       if(p != -1) 
         subtreeSize[p] += subtreeSize[u];
-      s.pop();
     }
   }
 

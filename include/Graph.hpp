@@ -18,7 +18,7 @@ class Graph{
     int size() const;
     long long getValue(int u) const;
 
-    std::vector<int> neigbors(int u) const;
+    std::vector<int> neighbors(int u) const;
     
 };
 

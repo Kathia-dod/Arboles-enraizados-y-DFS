@@ -1,7 +1,8 @@
 #include "Graph.hpp"
-#include "<cassert>"
+#include <cassert>
 
 Graph::Graph(int v) {
+  assert(v > 0);
   n = v;
   adj.resize(v + 1);
   for(int i = 0; i <= v; ++i) 
@@ -16,7 +17,7 @@ void Graph::addEdge(int u, int v) {
 
 void Graph::setValue(int u, long long x) {
   assert(u >= 1 && u <= n);
-  value[u] = x;
+  values[u] = x;
 }
 
 int Graph::size() const {
@@ -25,7 +26,7 @@ int Graph::size() const {
 
 long long Graph::getValue(int u) const {
   assert(u >= 1 && u <= n);
-  return value[u];
+  return values[u];
 } 
 
 std::vector<int> Graph::neighbors(int u) const {
