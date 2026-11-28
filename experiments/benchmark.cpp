@@ -7,6 +7,7 @@
 #include <chrono>
 #include <cstdlib>
 #include <iomanip>
+#include <string>
 
 Graph buildRandomTree(int n) {
     Graph g(n);
@@ -37,28 +38,44 @@ Graph buildChainTree(int n) {
 
 int main() {
     srand(12345);
-    int n = 10;
+    const int RECURSIVE_LIMIT = 10000;
+    std::vector<int> sizes = {1000, 10000, 100000, 1000000};
+    
+    for (int n : sizes) {
+        std::cout << "\nCantidad de nodos: " << n << "\n";
 
-    Graph g = buildRandomTree(n);
-    Graph chainTree = buildChainTree(n);
-    
-    DFS dfsRec(g, 1);
-    auto start = std::chrono::high_resolution_clock::now();
-    dfsRec.dfs();
-    auto end = std::chrono::high_resolution_clock::now();
-    double recursiveTime =
-        std::chrono::duration<double, std::milli>(end - start).count();
-    
-    DFS dfsIt(g, 1);
-    start = std::chrono::high_resolution_clock::now();
-    dfsIt.dfsIterativo();
-    end = std::chrono::high_resolution_clock::now();
-    double iterativeTime =
-        std::chrono::duration<double, std::milli>(end - start).count();
-        
-    std::cout << "Arboles creados\n";
-    std::cout << "DFS recursivo: " << recursiveTime << " ms\n";
-    std::cout << "DFS iterativo: " << iterativeTime << " ms\n";
+        for (int type = 0; type < 2; type++) {
+            Graph g = (type == 0) ? buildRandomTree(n) : buildChainTree(n);
+            std::string treeType = (type == 0) ? "aleatorio" : "cadena";
+            std::cout << "Tipo: " << treeType << "\n";
+            
+            DFS dfsRec(g, 1);
+            DFS dfsIt(g, 1);
+            
+            double recursiveTime = -1;
+            double iterativeTime = -1;
+            
+            if (treeType != "cadena" || n <= RECURSIVE_LIMIT) {
+            	auto start = std::chrono::high_resolution_clock::now();
+            	dfsRec.dfs();
+            	auto end = std::chrono::high_resolution_clock::now();
+            	recursiveTime = std::chrono::duration<double, std::milli>(end - start).count();
+            }
+            
+            auto start = std::chrono::high_resolution_clock::now();
+            dfsIt.dfsIterativo();
+            auto end = std::chrono::high_resolution_clock::now();
+            iterativeTime = std::chrono::duration<double, std::milli>(end - start).count();
+            
+            if (recursiveTime >= 0) 
+            	std::cout << "DFS recursivo: " << recursiveTime << " ms\n";
+            else
+                std::cout << "DFS recursivo: no ejecutado\n";
+                
+            std::cout << "DFS iterativo: " << iterativeTime << " ms\n";
+        }
+    }
+            
     return 0;
 }
 
