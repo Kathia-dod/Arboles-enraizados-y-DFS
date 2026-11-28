@@ -21,7 +21,7 @@ class DFS{
     void dfsRecur(int u, int p, int d);
   
   public:
-    DFS(const Grapth& g, int r = 0);
+    DFS(const Graph& g, int r = 1);
     
     void dfs();
     void dfsIterativo();
@@ -30,8 +30,8 @@ class DFS{
     int getDepth(int u) const;
     int getSubtreeSize(int u) const;
     int getTIn(int u) const;
-    int getIOunt(int u) const;
+    int getTOut(int u) const;
     std::vector<int> getVisitOrder() const;
-}
+};
 
 #endif
