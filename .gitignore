@@ -1,0 +1,8 @@
+tree_app
+test_dfs
+test_euler
+benchmark
+*.o
+*.out
+.vscode/
+.DS_Store
